@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Catalog — Nested Schema</title>
+  <style>
+    /* ── Reset & Base ── */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1a73e8;
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; }
+    header p  { font-size: .82rem; opacity: .85; margin-top: 3px; }
+    .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hbadge {
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 4px;
+      padding: .2rem .6rem;
+      font-size: .7rem;
+      font-weight: 600;
+    }
+
+    /* ── Main Layout ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    /* ── Section heading ── */
+    .section-title {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #1a73e8;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e0eaff;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: white;
+      border: 1px solid #e0e7ef;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #1a1a2e;
+    }
+
+    /* ── Code block ── */
+    pre {
+      background: #1e2a38;
+      color: #c8d8e8;
+      border-radius: 6px;
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: .8rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    .kw   { color: #7dd3fc; }   /* keyword */
+    .str  { color: #f87171; }   /* string  */
+    .num  { color: #86efac; }   /* number  */
+    .prop { color: #c4b5fd; }   /* property */
+    .cmt  { color: #475569; font-style: italic; }  /* comment */
+    .fn   { color: #fcd34d; }   /* function */
+
+    /* ── Form ── */
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+    .form-group label { font-size: .72rem; font-weight: 600; color: #555; }
+    .form-group input,
+    .form-group select {
+      font-family: inherit;
+      font-size: .82rem;
+      padding: .45rem .65rem;
+      border: 1.5px solid #dde3ec;
+      border-radius: 5px;
+      outline: none;
+      background: #fafbfc;
+      transition: border-color .15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: #1a73e8; }
+    .form-group input.invalid { border-color: #ef4444; }
+
+    /* ── Buttons ── */
+    .btn {
+      font-family: inherit;
+      font-size: .8rem;
+      font-weight: 600;
+      padding: .45rem 1.1rem;
+      border-radius: 5px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-blue   { background: #1a73e8; color: white; }
+    .btn-blue:hover   { background: #1558b0; }
+    .btn-green  { background: #16a34a; color: white; }
+    .btn-green:hover  { background: #15803d; }
+    .btn-orange { background: #d97706; color: white; }
+    .btn-orange:hover { background: #b45309; }
+    .btn-gray   { background: white; border-color: #d1d5db; color: #444; }
+    .btn-gray:hover   { background: #f3f4f6; }
+    .btn-red    { background: #ef4444; color: white; font-size: .72rem; padding: .3rem .7rem; }
+    .btn-red:hover    { background: #dc2626; }
+    .error-msg  { color: #ef4444; font-size: .75rem; margin-top: 6px; min-height: 16px; }
+
+    /* ── Product Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    thead th {
+      background: #f0f4ff;
+      padding: .55rem .8rem;
+      text-align: left;
+      font-size: .68rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #555;
+      border-bottom: 2px solid #dde3ec;
+    }
+    tbody tr { border-bottom: 1px solid #f0f2f5; transition: background .1s; }
+    tbody tr:hover { background: #f8faff; }
+    tbody tr:last-child { border-bottom: none; }
+    td { padding: .55rem .8rem; vertical-align: middle; }
+
+    /* category chips */
+    .chip {
+      display: inline-block;
+      padding: .15rem .5rem;
+      border-radius: 4px;
+      font-size: .68rem;
+      font-weight: 700;
+    }
+    .chip-Electronics { background: #dbeafe; color: #1d4ed8; }
+    .chip-Clothing    { background: #ede9fe; color: #6d28d9; }
+    .chip-Appliances  { background: #fff7ed; color: #c2410c; }
+    .chip-Sports      { background: #dcfce7; color: #166534; }
+    .chip-Home        { background: #fdf4ff; color: #86198f; }
+
+    .in-stock  { color: #16a34a; font-weight: 700; font-size: .78rem; }
+    .out-stock { color: #ef4444; font-weight: 700; font-size: .78rem; }
+
+    /* ── Stats row ── */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat-box {
+      background: white;
+      border: 1px solid #e0e7ef;
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-box .num  { font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
+    .stat-box .lbl  { font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; color: #888; }
+    .n-blue   { color: #1a73e8; }
+    .n-green  { color: #16a34a; }
+    .n-red    { color: #ef4444; }
+    .n-orange { color: #d97706; }
+
+    /* ── Aggregation result box ── */
+    .agg-result {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: .78rem;
+      line-height: 1.8;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+    .agg-label { font-size: .68rem; font-weight: 700; color: #0369a1; margin-bottom: 6px; }
+    .agg-key   { color: #1e40af; }
+    .agg-val   { color: #059669; }
+    .agg-num   { color: #9333ea; font-weight: 700; }
+    .agg-warn  { color: #dc2626; font-weight: 700; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: inherit;
+      font-size: .78rem;
+      font-weight: 600;
+      padding: .45rem 1rem;
+      border-radius: 5px;
+      border: 1.5px solid #dde3ec;
+      background: white;
+      color: #555;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tab-btn:hover  { border-color: #1a73e8; color: #1a73e8; }
+    .tab-btn.active { background: #1a73e8; color: white; border-color: #1a73e8; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: .65rem 1rem; border-radius: 6px;
+      font-size: .82rem; font-weight: 600; color: white;
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+      z-index: 999; opacity: 0; transform: translateY(10px);
+      transition: all .22s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #16a34a; }
+    .toast.error   { background: #ef4444; }
+    .toast.info    { background: #1a73e8; }
+
+    /* ── Variant sub-rows ── */
+    .variant-row { font-size: .75rem; color: #666; padding: .3rem 0; }
+    .variant-row + .variant-row { border-top: 1px dashed #eee; }
+
+    /* ── Empty state ── */
+    .empty { text-align: center; padding: 36px; color: #aaa; font-size: .88rem; }
+    .empty .icon { font-size: 2rem; margin-bottom: 8px; }
+
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .form-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════ -->
+<header>
+  <div>
+    <h1>📦 Product Catalog — Nested Schema</h1>
+    <p>MongoDB · Mongoose ODM · Nested Schema · Aggregation · Stock Management</p>
+  </div>
+  <div class="header-badges">
+    <span class="hbadge">MongoDB</span>
+    <span class="hbadge">Mongoose</span>
+    <span class="hbadge">Aggregation</span>
+    <span class="hbadge">CRUD</span>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<div class="container">
+
+  <!-- TABS -->
+  <div class="tabs" style="margin-top:8px">
+    <button class="tab-btn active" onclick="showTab('products')">🗄 Products</button>
+    <button class="tab-btn" onclick="showTab('schema')">📐 Schema Code</button>
+    <button class="tab-btn" onclick="showTab('aggregation')">📊 Aggregation</button>
+    <button class="tab-btn" onclick="showTab('stock')">📦 Stock Management</button>
+  </div>
+
+  <!-- ════════════════════════════
+       TAB 1 — PRODUCTS (CRUD)
+  ════════════════════════════ -->
+  <div id="tab-products">
+
+    <!-- Stats -->
+    <div class="stats" id="stats-row"></div>
+
+    <!-- Add Product Form -->
+    <div class="card">
+      <h2>➕ Add New Product</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. iPhone 15">
+        </div>
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" id="f-brand" placeholder="e.g. Apple">
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="f-category">
+            <option value="">— Select —</option>
+            <option>Electronics</option>
+            <option>Clothing</option>
+            <option>Appliances</option>
+            <option>Sports</option>
+            <option>Home</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="f-price" placeholder="e.g. 79999" min="0">
+        </div>
+        <div class="form-group">
+          <label>Rating (0–5)</label>
+          <input type="number" id="f-rating" placeholder="e.g. 4.5" min="0" max="5" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="f-desc" placeholder="Short description">
+        </div>
+      </div>
+
+      <!-- Variant (nested sub-document) -->
+      <div style="background:#f8faff;border:1px solid #dde3ec;border-radius:6px;padding:14px;margin-bottom:12px">
+        <div style="font-size:.72rem;font-weight:700;color:#1a73e8;margin-bottom:10px">
+          📌 Variant (Nested Sub-Document inside variants[ ])
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>SKU *</label>
+            <input type="text" id="f-sku" placeholder="e.g. IPH-001">
+          </div>
+          <div class="form-group">
+            <label>Color</label>
+            <input type="text" id="f-color" placeholder="e.g. Black">
+          </div>
+          <div class="form-group">
+            <label>Size</label>
+            <input type="text" id="f-size" placeholder="e.g. 256GB">
+          </div>
+          <div class="form-group">
+            <label>Stock Qty *</label>
+            <input type="number" id="f-stock" placeholder="e.g. 50" min="0" value="0">
+          </div>
+        </div>
+      </div>
+
+      <p class="error-msg" id="form-error"></p>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-blue" onclick="addProduct()">+ Insert Document</button>
+        <button class="btn btn-gray" onclick="resetForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Product List Table -->
+    <div class="card">
+      <h2>📋 All Products — <span id="product-count" style="color:#1a73e8">0</span> Documents</h2>
+
+      <!-- Search / Filter -->
+      <div class="form-row" style="margin-bottom:14px">
+        <div class="form-group">
+          <label>Search</label>
+          <input type="text" id="search" placeholder="Name or brand…" oninput="renderTable()">
+        </div>
+        <div class="form-group">
+          <label>Filter by Category</label>
+          <select id="filter-cat" onchange="renderTable()">
+            <option value="">All Categories</option>
+            <option>Electronics</option>
+            <option>Clothing</option>
+            <option>Appliances</option>
+            <option>Sports</option>
+            <option>Home</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Brand</th>
+              <th>Price (₹)</th>
+              <th>Rating</th>
+              <th>Variants</th>
+              <th>inStock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="product-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       TAB 2 — SCHEMA CODE
+  ════════════════════════════ -->
+  <div id="tab-schema" style="display:none">
+
+    <!-- Variant Schema -->
+    <div class="card">
+      <h2>📐 Step 1 — Variant Sub-Schema (Nested Inside Product)</h2>
+      <p style="font-size:.82rem;color:#555;margin-bottom:8px">
+        Each product can have <strong>multiple variants</strong> (e.g. different colors/sizes). 
+        These are stored as an <strong>array of sub-documents</strong> inside the product document.
+      </p>
+      <pre><span class="cmt">// variant-schema.js</span>
+<span class="kw">const</span> mongoose = <span class="fn">require</span>(<span class="str">'mongoose'</span>);
+<span class="kw">const</span> { Schema } = mongoose;
+
+<span class="cmt">// Sub-schema for each variant (color, size, stock)</span>
+<span class="kw">const</span> variantSchema = <span class="kw">new</span> <span class="fn">Schema</span>({
+  <span class="prop">sku</span>:   { type: String,  required: <span class="kw">true</span>  },  <span class="cmt">// unique product code</span>
+  <span class="prop">color</span>: { type: String,  default:  <span class="str">''</span>    },
+  <span class="prop">size</span>:  { type: String,  default:  <span class="kw">null</span>  },
+  <span class="prop">stock</span>: { type: Number,  default:  <span class="num">0</span>,
+            min: [<span class="num">0</span>, <span class="str">'Stock cannot be negative'</span>] },
+});</pre>
+    </div>
+
+    <!-- Product Schema -->
+    <div class="card">
+      <h2>📐 Step 2 — Product Schema (Main Document)</h2>
+      <p style="font-size:.82rem;color:#555;margin-bottom:8px">
+        The <strong>Product Schema</strong> uses <code>variantSchema</code> as a nested array. 
+        This is called <strong>embedding</strong> — common in MongoDB for related data.
+      </p>
+      <pre><span class="cmt">// product-schema.js</span>
+<span class="kw">const</span> productSchema = <span class="kw">new</span> <span class="fn">Schema</span>({
+
+  <span class="prop">name</span>: {
+    type:      String,
+    required:  [<span class="kw">true</span>, <span class="str">'Product name is required'</span>],
+    trim:      <span class="kw">true</span>,
+    minlength: <span class="num">2</span>,
+    maxlength: <span class="num">100</span>,
+  },
+
+  <span class="prop">category</span>: {
+    type:  String,
+    required: <span class="kw">true</span>,
+    enum:  [<span class="str">'Electronics'</span>, <span class="str">'Clothing'</span>, <span class="str">'Appliances'</span>, <span class="str">'Sports'</span>, <span class="str">'Home'</span>],
+  },
+
+  <span class="prop">brand</span>:       { type: String, default: <span class="str">''</span> },
+  <span class="prop">price</span>:       { type: Number, required: <span class="kw">true</span>, min: <span class="num">0</span> },
+  <span class="prop">rating</span>:      { type: Number, default: <span class="kw">null</span>, min: <span class="num">0</span>, max: <span class="num">5</span> },
+  <span class="prop">description</span>: { type: String, default: <span class="str">''</span> },
+
+  <span class="cmt">// ← Nested array of variant sub-documents</span>
+  <span class="prop">variants</span>: [variantSchema],
+
+  <span class="cmt">// ← Computed field — set automatically by pre-save middleware</span>
+  <span class="prop">inStock</span>: { type: Boolean, default: <span class="kw">false</span> },
+
+}, { <span class="prop">timestamps</span>: <span class="kw">true</span> }); <span class="cmt">// adds createdAt, updatedAt</span></pre>
+    </div>
+
+    <!-- Middleware -->
+    <div class="card">
+      <h2>⚙️ Step 3 — Pre-Save Middleware</h2>
+      <p style="font-size:.82rem;color:#555;margin-bottom:8px">
+        Mongoose <strong>middleware</strong> runs code automatically before saving. 
+        Here we auto-calculate <code>inStock</code> based on variant stock totals.
+      </p>
+      <pre><span class="cmt">// Runs automatically BEFORE every .save()</span>
+productSchema.<span class="fn">pre</span>(<span class="str">'save'</span>, <span class="kw">function</span>(next) {
+
+  <span class="cmt">// Add up stock from all variants</span>
+  <span class="kw">const</span> totalStock = <span class="kw">this</span>.variants.<span class="fn">reduce</span>(
+    (sum, v) => sum + v.stock, <span class="num">0</span>
+  );
+
+  <span class="cmt">// Auto-set inStock based on total stock</span>
+  <span class="kw">this</span>.inStock = totalStock > <span class="num">0</span>;
+
+  <span class="fn">next</span>();
+});
+
+<span class="cmt">// Create and export the model</span>
+<span class="kw">const</span> Product = mongoose.<span class="fn">model</span>(<span class="str">'Product'</span>, productSchema);
+module.exports = Product;</pre>
+    </div>
+
+    <!-- CRUD Code -->
+    <div class="card">
+      <h2>🔄 Step 4 — CRUD Operations</h2>
+      <pre><span class="cmt">// ── CREATE ──────────────────────────────────────</span>
+<span class="kw">const</span> product = <span class="kw">new</span> <span class="fn">Product</span>({
+  name:     <span class="str">'iPhone 15'</span>,
+  category: <span class="str">'Electronics'</span>,
+  price:    <span class="num">79999</span>,
+  variants: [
+    { sku: <span class="str">'IPH-BLK'</span>, color: <span class="str">'Black'</span>, stock: <span class="num">20</span> },
+    { sku: <span class="str">'IPH-WHT'</span>, color: <span class="str">'White'</span>, stock: <span class="num">15</span> },
+  ],
+});
+<span class="kw">await</span> product.<span class="fn">save</span>();
+
+<span class="cmt">// ── READ ─────────────────────────────────────────</span>
+<span class="kw">await</span> Product.<span class="fn">find</span>({});                          <span class="cmt">// all products</span>
+<span class="kw">await</span> Product.<span class="fn">findById</span>(id);                     <span class="cmt">// one by ID</span>
+<span class="kw">await</span> Product.<span class="fn">find</span>({ category: <span class="str">'Electronics'</span> }); <span class="cmt">// filter</span>
+
+<span class="cmt">// ── UPDATE ───────────────────────────────────────</span>
+<span class="kw">await</span> Product.<span class="fn">findByIdAndUpdate</span>(
+  id,
+  { <span class="prop">$set</span>: { price: <span class="num">89999</span> } },
+  { <span class="prop">new</span>: <span class="kw">true</span>, <span class="prop">runValidators</span>: <span class="kw">true</span> }
+);
+
+<span class="cmt">// ── DELETE ───────────────────────────────────────</span>
+<span class="kw">await</span> Product.<span class="fn">findByIdAndDelete</span>(id);</pre>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       TAB 3 — AGGREGATION
+  ════════════════════════════ -->
+  <div id="tab-aggregation" style="display:none">
+
+    <div class="card">
+      <h2>📊 Aggregation Pipelines</h2>
+      <p style="font-size:.82rem;color:#555;margin-bottom:14px">
+        Click a button to run an aggregation pipeline on the current product data.
+        Results appear below, just like in MongoDB Compass or the Node.js shell.
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="btn btn-blue"   onclick="runAgg('lowStock')">Low Stock Products</button>
+        <button class="btn btn-orange" onclick="runAgg('categoryRatings')">Avg Rating by Category</button>
+        <button class="btn btn-green"  onclick="runAgg('stockSummary')">Stock Summary</button>
+        <button class="btn btn-gray"   onclick="runAgg('priceRange')">Price Range Stats</button>
+      </div>
+
+      <!-- Pipeline code shown -->
+      <div id="agg-pipeline-code"></div>
+
+      <!-- Result -->
+      <div id="agg-output"></div>
+    </div>
+
+    <!-- Aggregation explanation -->
+    <div class="card">
+      <h2>📖 How Aggregation Works</h2>
+      <pre><span class="cmt">// Aggregation Pipeline — processes documents in stages</span>
+<span class="kw">const</span> result = <span class="kw">await</span> Product.<span class="fn">aggregate</span>([
+
+  <span class="cmt">// Stage 1: $unwind — flatten the variants array</span>
+  { <span class="prop">$unwind</span>: <span class="str">"$variants"</span> },
+
+  <span class="cmt">// Stage 2: $match — filter documents</span>
+  { <span class="prop">$match</span>: { <span class="str">"variants.stock"</span>: { <span class="prop">$lt</span>: <span class="num">10</span> } } },
+
+  <span class="cmt">// Stage 3: $group — group and calculate</span>
+  { <span class="prop">$group</span>: {
+    <span class="prop">_id</span>:      <span class="str">"$category"</span>,
+    <span class="prop">avgRating</span>: { <span class="prop">$avg</span>: <span class="str">"$rating"</span> },
+    <span class="prop">count</span>:     { <span class="prop">$sum</span>: <span class="num">1</span> },
+  }},
+
+  <span class="cmt">// Stage 4: $sort — order results</span>
+  { <span class="prop">$sort</span>: { <span class="prop">avgRating</span>: <span class="num">-1</span> } },
+
+]);</pre>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       TAB 4 — STOCK MANAGEMENT
+  ════════════════════════════ -->
+  <div id="tab-stock" style="display:none">
+
+    <div class="card">
+      <h2>📦 Stock Management — Update Variant Stock</h2>
+      <p style="font-size:.82rem;color:#555;margin-bottom:14px">
+        Select a product and variant to update stock. Uses 
+        <code>findByIdAndUpdate</code> with <code>$set</code> on nested variant field.
+      </p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Select Product</label>
+          <select id="s-product" onchange="loadVariants()">
+            <option value="">— Select Product —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select Variant (SKU)</label>
+          <select id="s-variant">
+            <option value="">— Select Variant —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>New Stock Qty</label>
+          <input type="number" id="s-qty" placeholder="e.g. 50" min="0">
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="updateStock()">Update Stock</button>
+    </div>
+
+    <!-- Stock Table -->
+    <div class="card">
+      <h2>📋 All Variants — Stock Levels</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Color / Size</th>
+              <th>Stock</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="stock-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Stock code reference -->
+    <div class="card">
+      <h2>📖 Stock Update Code</h2>
+      <pre><span class="cmt">// Update stock for a specific variant using $set</span>
+<span class="kw">await</span> Product.<span class="fn">findByIdAndUpdate</span>(
+  productId,
+  {
+    <span class="prop">$set</span>: {
+      <span class="str">"variants.$.stock"</span>: newStockQty  <span class="cmt">// $ = matched variant</span>
+    }
+  },
+  { <span class="prop">new</span>: <span class="kw">true</span> }
+);
+
+<span class="cmt">// Find all low-stock variants (stock < 10)</span>
+<span class="kw">await</span> Product.<span class="fn">find</span>({
+  <span class="str">"variants.stock"</span>: { <span class="prop">$lt</span>: <span class="num">10</span> }
+});
+
+<span class="cmt">// Increment stock (e.g. when new shipment arrives)</span>
+<span class="kw">await</span> Product.<span class="fn">updateOne</span>(
+  { <span class="str">"variants.sku"</span>: <span class="str">"IPH-001"</span> },
+  { <span class="prop">$inc</span>: { <span class="str">"variants.$.stock"</span>: <span class="num">+50</span> } }
+);</pre>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATA STORE (simulates MongoDB collection)
+// ════════════════════════════════════════════
+let products = [
+  {
+    _id: uid(), name: 'iPhone 15 Pro', brand: 'Apple',
+    category: 'Electronics', price: 129999, rating: 4.8,
+    description: 'Latest Apple flagship.',
+    variants: [
+      { sku: 'IPH-BLK', color: 'Black',     size: '256GB', stock: 20 },
+      { sku: 'IPH-WHT', color: 'White',     size: '256GB', stock: 0  },
+      { sku: 'IPH-TIT', color: 'Titanium',  size: '512GB', stock: 5  },
+    ],
+    inStock: true, createdAt: new Date('2024-01-10'),
+  },
+  {
+    _id: uid(), name: 'Running Shoes X', brand: 'Nike',
+    category: 'Sports', price: 8999, rating: 4.3,
+    description: 'Lightweight marathon shoes.',
+    variants: [
+      { sku: 'NK-S8',  color: 'Blue', size: 'UK 8',  stock: 0  },
+      { sku: 'NK-S9',  color: 'Blue', size: 'UK 9',  stock: 12 },
+      { sku: 'NK-S10', color: 'Red',  size: 'UK 10', stock: 3  },
+    ],
+    inStock: true, createdAt: new Date('2024-01-15'),
+  },
+  {
+    _id: uid(), name: 'Air Fryer 5L', brand: 'Philips',
+    category: 'Appliances', price: 7499, rating: 4.6,
+    description: '80% less oil cooking.',
+    variants: [
+      { sku: 'AF-WHT', color: 'White', size: '5L', stock: 8 },
+    ],
+    inStock: true, createdAt: new Date('2024-02-01'),
+  },
+  {
+    _id: uid(), name: 'Cotton Kurta Set', brand: 'Fabindia',
+    category: 'Clothing', price: 1899, rating: 4.1,
+    description: 'Premium handwoven cotton.',
+    variants: [
+      { sku: 'KT-S',  color: 'White', size: 'S', stock: 0 },
+      { sku: 'KT-M',  color: 'White', size: 'M', stock: 0 },
+      { sku: 'KT-L',  color: 'Blue',  size: 'L', stock: 2 },
+    ],
+    inStock: true, createdAt: new Date('2024-02-10'),
+  },
+  {
+    _id: uid(), name: 'Bamboo Shelf', brand: 'Wooden Street',
+    category: 'Home', price: 3299, rating: null,
+    description: '3-tier bamboo storage.',
+    variants: [
+      { sku: 'BS-NAT', color: 'Natural', size: '3-tier', stock: 0 },
+    ],
+    inStock: false, createdAt: new Date('2024-03-01'),
+  },
+];
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])
+  );
+}
+
+// Pre-save middleware simulation
+function preSave(p) {
+  const total = p.variants.reduce((s, v) => s + (v.stock || 0), 0);
+  p.inStock = total > 0;
+  return p;
+}
+
+// Schema validation (mirrors Mongoose rules)
+function validate(data) {
+  if (!data.name || data.name.trim().length < 2) return 'Name is required (min 2 chars).';
+  if (!data.category) return 'Category is required.';
+  if (data.price === '' || isNaN(Number(data.price))) return 'Price is required.';
+  if (Number(data.price) < 0) return 'Price cannot be negative.';
+  if (!data.sku || data.sku.trim().length < 1) return 'SKU is required.';
+  if (isNaN(Number(data.stock)) || Number(data.stock) < 0) return 'Stock must be 0 or more.';
+  if (data.rating !== '' && data.rating !== null && !isNaN(Number(data.rating))) {
+    if (Number(data.rating) < 0 || Number(data.rating) > 5) return 'Rating must be between 0 and 5.';
+  }
+  return null; // no error
+}
+
+// ════════════════════════════════════════════
+//  CREATE — new Product().save()
+// ════════════════════════════════════════════
+function addProduct() {
+  const data = {
+    name:     document.getElementById('f-name').value.trim(),
+    brand:    document.getElementById('f-brand').value.trim(),
+    category: document.getElementById('f-category').value,
+    price:    document.getElementById('f-price').value,
+    rating:   document.getElementById('f-rating').value,
+    description: document.getElementById('f-desc').value.trim(),
+    sku:      document.getElementById('f-sku').value.trim(),
+    color:    document.getElementById('f-color').value.trim(),
+    size:     document.getElementById('f-size').value.trim(),
+    stock:    document.getElementById('f-stock').value,
+  };
+
+  const err = validate(data);
+  document.getElementById('form-error').textContent = err || '';
+  if (err) return;
+
+  const product = preSave({
+    _id: uid(),
+    name:        data.name,
+    brand:       data.brand || '',
+    category:    data.category,
+    price:       parseFloat(data.price),
+    rating:      data.rating !== '' ? parseFloat(data.rating) : null,
+    description: data.description,
+    variants: [{
+      sku:   data.sku,
+      color: data.color || '',
+      size:  data.size  || '',
+      stock: parseInt(data.stock) || 0,
+    }],
+    inStock:   false,
+    createdAt: new Date(),
+  });
+
+  products.unshift(product);
+  renderAll();
+  resetForm();
+  toast('✅ Product "' + product.name + '" added!', 'success');
+}
+
+function resetForm() {
+  ['f-name','f-brand','f-price','f-rating','f-desc','f-sku','f-color','f-size'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-stock').value = '0';
+  document.getElementById('form-error').textContent = '';
+}
+
+// ════════════════════════════════════════════
+//  READ — Product.find()
+// ════════════════════════════════════════════
+function getFiltered() {
+  const q   = (document.getElementById('search')?.value || '').toLowerCase();
+  const cat = document.getElementById('filter-cat')?.value || '';
+  return products.filter(p => {
+    const matchQ   = !q   || p.name.toLowerCase().includes(q) || (p.brand||'').toLowerCase().includes(q);
+    const matchCat = !cat || p.category === cat;
+    return matchQ && matchCat;
+  });
+}
+
+function renderTable() {
+  const data  = getFiltered();
+  const tbody = document.getElementById('product-tbody');
+  document.getElementById('product-count').textContent = products.length;
+
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="icon">📭</div>No products found.</div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.map((p, i) => {
+    const totalStock = p.variants.reduce((s, v) => s + v.stock, 0);
+    const varList = p.variants.map(v =>
+      `<div class="variant-row">
+        <b>${esc(v.sku)}</b> · ${esc(v.color||'—')} ${v.size ? '/ '+esc(v.size) : ''}
+        · Stock: <b style="color:${v.stock===0?'#ef4444':v.stock<10?'#d97706':'#16a34a'}">${v.stock}</b>
+      </div>`
+    ).join('');
+
+    return `<tr>
+      <td style="color:#aaa;font-size:.72rem">${i + 1}</td>
+      <td><b>${esc(p.name)}</b>${p.description ? `<br><span style="font-size:.7rem;color:#888">${esc(p.description)}</span>` : ''}</td>
+      <td><span class="chip chip-${p.category}">${p.category}</span></td>
+      <td style="font-size:.78rem">${esc(p.brand) || '—'}</td>
+      <td style="font-weight:700;color:#1a5fb4">₹${p.price.toLocaleString('en-IN')}</td>
+      <td style="font-size:.78rem">${p.rating !== null ? '⭐ ' + p.rating : '—'}</td>
+      <td>${varList}</td>
+      <td><span class="${p.inStock ? 'in-stock' : 'out-stock'}">${p.inStock ? '✔ Yes' : '✘ No'}</span></td>
+      <td><button class="btn btn-red" onclick="deleteProduct('${p._id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+//  DELETE — findByIdAndDelete()
+// ════════════════════════════════════════════
+function deleteProduct(id) {
+  const p = products.find(x => x._id === id);
+  if (!p || !confirm('Delete "' + p.name + '"?')) return;
+  products = products.filter(x => x._id !== id);
+  renderAll();
+  toast('🗑 "' + p.name + '" deleted.', 'error');
+}
+
+// ════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════
+function renderStats() {
+  const total    = products.length;
+  const inStock  = products.filter(p => p.inStock).length;
+  const outStock = products.filter(p => !p.inStock).length;
+  const variants = products.reduce((s, p) => s + p.variants.length, 0);
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-box"><div class="num n-blue">${total}</div><div class="lbl">Total Products</div></div>
+    <div class="stat-box"><div class="num n-green">${inStock}</div><div class="lbl">In Stock</div></div>
+    <div class="stat-box"><div class="num n-red">${outStock}</div><div class="lbl">Out of Stock</div></div>
+    <div class="stat-box"><div class="num n-orange">${variants}</div><div class="lbl">Total Variants</div></div>`;
+}
+
+// ════════════════════════════════════════════
+//  AGGREGATION PIPELINES
+// ════════════════════════════════════════════
+const PIPELINES = {
+  lowStock: {
+    title: 'Low Stock Products  ($unwind → $match stock < 10 → $group)',
+    code: `Product.aggregate([
+  { $unwind: "$variants" },
+  { $match: { "variants.stock": { $lt: 10 } } },
+  { $group: { _id: "$_id", name: { $first: "$name" },
+              variants: { $push: "$variants" } } }
+])`,
+  },
+  categoryRatings: {
+    title: 'Avg Rating by Category  ($group → $avg → $sort)',
+    code: `Product.aggregate([
+  { $group: {
+      _id:       "$category",
+      avgRating: { $avg: "$rating" },
+      count:     { $sum: 1 }
+  }},
+  { $sort: { avgRating: -1 } }
+])`,
+  },
+  stockSummary: {
+    title: 'Stock Summary per Category  ($unwind → $group → $sum)',
+    code: `Product.aggregate([
+  { $unwind: "$variants" },
+  { $group: {
+      _id:        "$category",
+      totalStock: { $sum: "$variants.stock" },
+      lowCount:   { $sum: { $cond: [{ $lt: ["$variants.stock", 10] }, 1, 0] } },
+  }}
+])`,
+  },
+  priceRange: {
+    title: 'Price Range Stats  ($group → $min → $max → $avg)',
+    code: `Product.aggregate([
+  { $group: {
+      _id:      "$category",
+      minPrice: { $min: "$price" },
+      maxPrice: { $max: "$price" },
+      avgPrice: { $avg: "$price" },
+  }}
+])`,
+  },
+};
+
+function runAgg(type) {
+  const pl = PIPELINES[type];
+
+  // Show pipeline code
+  document.getElementById('agg-pipeline-code').innerHTML = `
+    <div style="background:#1e2a38;border-radius:6px;padding:14px 16px;margin-bottom:12px">
+      <div style="font-size:.68rem;color:#7ab8c8;margin-bottom:6px;font-weight:700">${esc(pl.title)}</div>
+      <pre style="margin:0;padding:0;background:transparent;font-size:.75rem;color:#c8d8e8">${esc(pl.code)}</pre>
+    </div>`;
+
+  // Compute result
+  let result = '';
+
+  if (type === 'lowStock') {
+    const low = products
+      .map(p => ({ ...p, variants: p.variants.filter(v => v.stock < 10) }))
+      .filter(p => p.variants.length > 0);
+
+    if (!low.length) { result = '<div style="color:#888;font-size:.8rem">No low-stock products found.</div>'; }
+    else {
+      result = low.map(p => `
+        <div style="margin-bottom:10px">
+          <div class="agg-label">● ${esc(p.name)} (${p.category})</div>
+          ${p.variants.map(v => `
+            <div>  <span class="agg-key">sku:</span> <span class="agg-val">"${esc(v.sku)}"</span>
+            · <span class="agg-key">stock:</span> <span class="agg-warn">${v.stock}</span>
+            ${v.stock === 0 ? '⚠ OUT OF STOCK' : '⚡ LOW'}</div>`).join('')}
+        </div>`).join('');
+    }
+  }
+
+  else if (type === 'categoryRatings') {
+    const cats = {};
+    products.forEach(p => {
+      if (!cats[p.category]) cats[p.category] = { sum: 0, cnt: 0 };
+      if (p.rating !== null) { cats[p.category].sum += p.rating; cats[p.category].cnt++; }
+    });
+    result = Object.entries(cats).map(([cat, d]) => {
+      const avg = d.cnt > 0 ? (d.sum / d.cnt).toFixed(2) : 'null';
+      return `<div><span class="agg-key">_id:</span> <span class="agg-val">"${cat}"</span>
+· <span class="agg-key">avgRating:</span> <span class="agg-num">${avg}</span>
+· <span class="agg-key">count:</span> <span class="agg-num">${d.cnt}</span></div>`;
+    }).join('');
+  }
+
+  else if (type === 'stockSummary') {
+    const cats = {};
+    products.forEach(p => {
+      if (!cats[p.category]) cats[p.category] = { total: 0, low: 0 };
+      p.variants.forEach(v => {
+        cats[p.category].total += v.stock;
+        if (v.stock < 10) cats[p.category].low++;
+      });
+    });
+    result = Object.entries(cats).map(([cat, d]) =>
+      `<div><span class="agg-key">_id:</span> <span class="agg-val">"${cat}"</span>
+· <span class="agg-key">totalStock:</span> <span class="agg-num">${d.total}</span>
+· <span class="agg-key">lowVariants:</span> <span class="${d.low > 0 ? 'agg-warn' : 'agg-num'}">${d.low}</span></div>`
+    ).join('');
+  }
+
+  else if (type === 'priceRange') {
+    const cats = {};
+    products.forEach(p => {
+      if (!cats[p.category]) cats[p.category] = { prices: [] };
+      cats[p.category].prices.push(p.price);
+    });
+    result = Object.entries(cats).map(([cat, d]) => {
+      const min = Math.min(...d.prices);
+      const max = Math.max(...d.prices);
+      const avg = Math.round(d.prices.reduce((a, b) => a + b, 0) / d.prices.length);
+      return `<div><span class="agg-key">_id:</span> <span class="agg-val">"${cat}"</span>
+· <span class="agg-key">minPrice:</span> <span class="agg-num">₹${min.toLocaleString('en-IN')}</span>
+· <span class="agg-key">maxPrice:</span> <span class="agg-num">₹${max.toLocaleString('en-IN')}</span>
+· <span class="agg-key">avgPrice:</span> <span class="agg-num">₹${avg.toLocaleString('en-IN')}</span></div>`;
+    }).join('');
+  }
+
+  document.getElementById('agg-output').innerHTML = `
+    <div class="agg-label">Result:</div>
+    <div class="agg-result">${result}</div>`;
+}
+
+// ════════════════════════════════════════════
+//  STOCK MANAGEMENT
+// ════════════════════════════════════════════
+function loadVariants() {
+  const id  = document.getElementById('s-product').value;
+  const sel = document.getElementById('s-variant');
+  const p   = products.find(x => x._id === id);
+  sel.innerHTML = '<option value="">— Select Variant —</option>';
+  if (!p) return;
+  p.variants.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.sku;
+    opt.textContent = v.sku + ' · ' + (v.color || '') + (v.size ? ' / ' + v.size : '') + ' — Stock: ' + v.stock;
+    sel.appendChild(opt);
+  });
+}
+
+function updateStock() {
+  const id  = document.getElementById('s-product').value;
+  const sku = document.getElementById('s-variant').value;
+  const qty = parseInt(document.getElementById('s-qty').value);
+
+  if (!id)        return toast('Select a product.', 'error');
+  if (!sku)       return toast('Select a variant.', 'error');
+  if (isNaN(qty) || qty < 0) return toast('Enter a valid stock quantity (≥ 0).', 'error');
+
+  const p = products.find(x => x._id === id);
+  const v = p?.variants.find(x => x.sku === sku);
+  if (!v) return;
+
+  v.stock = qty;
+  preSave(p); // re-run middleware to update inStock
+
+  renderAll();
+  document.getElementById('s-qty').value = '';
+  toast('✅ Stock updated: ' + sku + ' → ' + qty + ' units', 'success');
+}
+
+function renderStockTable() {
+  const tbody = document.getElementById('stock-tbody');
+  const rows  = [];
+  products.forEach(p => {
+    p.variants.forEach(v => {
+      const status = v.stock === 0 ? '⚠ Out of Stock'
+                   : v.stock < 10 ? '⚡ Low Stock'
+                   : '✔ OK';
+      const color  = v.stock === 0 ? '#ef4444'
+                   : v.stock < 10 ? '#d97706'
+                   : '#16a34a';
+      rows.push(`<tr>
+        <td><b>${esc(p.name)}</b></td>
+        <td style="font-family:monospace;font-size:.78rem">${esc(v.sku)}</td>
+        <td><span class="chip chip-${p.category}">${p.category}</span></td>
+        <td style="font-size:.78rem">${esc(v.color||'—')}${v.size ? ' / '+esc(v.size) : ''}</td>
+        <td style="font-weight:700;font-family:monospace;color:${color}">${v.stock}</td>
+        <td style="color:${color};font-weight:600;font-size:.78rem">${status}</td>
+      </tr>`);
+    });
+  });
+  tbody.innerHTML = rows.join('') || `<tr><td colspan="6"><div class="empty"><div class="icon">📭</div>No variants.</div></td></tr>`;
+
+  // Update stock product dropdown
+  const sel = document.getElementById('s-product');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select Product —</option>' +
+    products.map(p => `<option value="${p._id}">${esc(p.name)}</option>`).join('');
+  if (products.find(p => p._id === cur)) sel.value = cur;
+}
+
+// ════════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════════
+const TABS = ['products', 'schema', 'aggregation', 'stock'];
+
+function showTab(name) {
+  TABS.forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+    const btn = document.querySelector(`.tab-btn[onclick="showTab('${t}')"]`);
+    if (btn) btn.classList.toggle('active', t === name);
+  });
+  if (name === 'stock') renderStockTable();
+}
+
+// ════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════
+let _toastTimer;
+function toast(msg, type = 'info') {
+  clearTimeout(_toastTimer);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ════════════════════════════════════════════
+//  RENDER ALL
+// ════════════════════════════════════════════
+function renderAll() {
+  renderStats();
+  renderTable();
+  renderStockTable();
+}
+
+// BOOT
+renderAll();
+</script>
+</body>
+</html>
